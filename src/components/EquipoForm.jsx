@@ -16,6 +16,8 @@ const inputStyle = {
 }
 
 const rowStyle = { display: 'flex', gap: '0.75rem' }
+const notaStyle = { fontSize: '0.75rem', color: 'var(--texto-2)', marginBottom: '1rem', minHeight: '1.1rem' }
+const enlaceStyle = { background: 'none', border: 'none', padding: 0, color: 'var(--acento-texto)', textDecoration: 'underline', cursor: 'pointer', fontSize: 'inherit' }
 const labelStyle = { display: 'block', marginBottom: '0.35rem', color: 'var(--texto-2)', fontSize: '0.85rem' }
 
 const initialState = {
@@ -45,6 +47,10 @@ function EquipoForm({ categorias, equipoInicial, onSubmit, onCancel, onCategoria
   const [nombreNuevaCategoria, setNombreNuevaCategoria] = useState('')
   const [guardando, setGuardando] = useState(false)
   const esAdmin = useEsAdmin()
+  const esNuevo = !equipoInicial
+  // Número que recibirá el equipo nuevo (solo para mostrarlo; el definitivo lo asigna el servidor al guardar)
+  const [inventarioSugerido, setInventarioSugerido] = useState('')
+  const [inventarioManual, setInventarioManual] = useState(false)
 
   useEffect(() => {
     if (equipoInicial) {
@@ -52,6 +58,15 @@ function EquipoForm({ categorias, equipoInicial, onSubmit, onCancel, onCategoria
     } else {
       setForm(initialState)
     }
+  }, [equipoInicial])
+
+  useEffect(() => {
+    if (equipoInicial) return undefined
+    let vivo = true
+    axios.get(`${API_URL}/equipos/siguiente-inventario/`)
+      .then(res => { if (vivo) setInventarioSugerido(res.data.numero || '') })
+      .catch(() => { if (vivo) setInventarioSugerido('') })
+    return () => { vivo = false }
   }, [equipoInicial])
 
   const handleChange = (e) => {
@@ -68,7 +83,9 @@ function EquipoForm({ categorias, equipoInicial, onSubmit, onCancel, onCategoria
     ].filter(Boolean).join(' ')
 
     setGuardando(true)
-    Promise.resolve(onSubmit({ ...form, memoria_ram })).finally(() => setGuardando(false))
+    // Equipo nuevo sin número escrito a mano: se manda vacío y el servidor asigna el siguiente.
+    const numero_inventario = esNuevo && !inventarioManual ? '' : (form.numero_inventario || '')
+    Promise.resolve(onSubmit({ ...form, memoria_ram, numero_inventario })).finally(() => setGuardando(false))
   }
 
   const crearCategoria = () => {
@@ -161,7 +178,36 @@ function EquipoForm({ categorias, equipoInicial, onSubmit, onCancel, onCategoria
         </div>
         <div style={{ flex: 1 }}>
           <label style={labelStyle}>Número de inventario</label>
-          <input name="numero_inventario" value={form.numero_inventario || ''} onChange={handleChange} style={inputStyle} placeholder="ej. ALX-PER-0001" />
+          {esNuevo && !inventarioManual ? (
+            <>
+              <input
+                value={inventarioSugerido || 'Se asigna al guardar'}
+                readOnly disabled aria-label="Número de inventario (automático)"
+                style={{ ...inputStyle, marginBottom: '0.3rem', fontFamily: 'var(--fuente-mono, monospace)' }}
+              />
+              <div style={notaStyle}>
+                Fenrir lo asigna al guardar.
+                {esAdmin && (
+                  <> <button type="button" style={enlaceStyle} onClick={() => setInventarioManual(true)}>Escribir uno manualmente</button></>
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+              <input
+                name="numero_inventario" value={form.numero_inventario || ''} onChange={handleChange}
+                disabled={!esAdmin} style={{ ...inputStyle, marginBottom: '0.3rem' }}
+                placeholder={esNuevo ? 'Número excepcional, ej. ALX-PER-0001' : ''}
+                autoFocus={esNuevo && inventarioManual}
+              />
+              <div style={notaStyle}>
+                {!esAdmin && 'Solo un administrador puede cambiarlo.'}
+                {esAdmin && esNuevo && (
+                  <>Debe ser único. <button type="button" style={enlaceStyle} onClick={() => { setInventarioManual(false); setForm(prev => ({ ...prev, numero_inventario: '' })) }}>Usar el automático</button></>
+                )}
+              </div>
+            </>
+          )}
         </div>
       </div>
 
