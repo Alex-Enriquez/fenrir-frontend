@@ -1,0 +1,120 @@
+/* =====================================================================
+   FENRIR · DEEP SPACE  (capa visual; no toca lógica ni datos)
+   Solo modo oscuro. Todo vive dentro de .fx-app; el login no usa este archivo.
+   · Tokens: azul medianoche, índigo, azul acero, dorado profundo, verde azulado = positivo.
+   · Fondo: nebulosas en degradado + campo de estrellas (SVG de ~5 KB) + constelación del lobo. Fijo, sin animación.
+   · Tarjetas SÓLIDAS (sin transparencia): el fondo nunca pasa por detrás de textos o tablas.
+   Para ajustar la intensidad cambia --ds-nebulosa, --ds-estrellas o --ds-constelacion (0 a 1).
+   ===================================================================== */
+
+:root:not([data-theme="light"]) .fx-app {
+  isolation: isolate;
+  --ds-nebulosa: 1;
+  --ds-estrellas: 0.9;
+  --ds-constelacion: 0.5;
+
+  --fx-bg: #070C20;
+  --fx-s1: #0F1738;
+  --fx-s2: #151F4A;
+  --fx-s3: #1D2B62;
+  --fx-line: #22305F;
+  --fx-line-2: #31457F;
+  --fx-mute: #8D9BC4;
+  --fx-ok: #3FD6B5;
+  --fx-info: #6EA4F4;
+  --fx-nav-bg: #080E28;
+  --fx-nav-line: #16214D;
+  --card-rgb: 15, 23, 56;
+  --dialogo-bg: #121C45;
+  --campo-bg: #070C24;
+  --campo-bg-2: #0B1333;
+  --campo-borde: #40559A;
+  --borde-suave: #1A2655;
+  --fondo-tabla-header: #121B42;
+  --exito-texto: #4FDCBE;
+  --exito-bg: rgba(63, 214, 181, 0.13);
+  --ds-oro-claro: #EBC667;
+  --ds-oro-hondo: #C9951A;
+}
+
+/* ---------- Fondo ambiental (capa fija detrás de todo) ---------- */
+.fx-espacio { display: none; }
+:root:not([data-theme="light"]) .fx-espacio {
+  display: block; position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  background:
+    radial-gradient(ellipse 60% 50% at 88% 4%, rgba(70, 76, 190, calc(0.30 * var(--ds-nebulosa))) 0%, transparent 70%),
+    radial-gradient(ellipse 55% 60% at 8% 96%, rgba(28, 92, 170, calc(0.24 * var(--ds-nebulosa))) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 35% at 62% 62%, rgba(96, 62, 178, calc(0.12 * var(--ds-nebulosa))) 0%, transparent 75%),
+    linear-gradient(180deg, #080D24 0%, #070B1E 100%);
+}
+:root:not([data-theme="light"]) .fx-espacio::before {
+  content: ''; position: absolute; inset: 0; opacity: var(--ds-estrellas);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640'%3E%3Ccircle cx='335' cy='158' r='0.8' fill='%239DB6F2' fill-opacity='0.26'/%3E%3Ccircle cx='552' cy='100' r='0.7' fill='%23DCE6FF' fill-opacity='0.75'/%3E%3Ccircle cx='223' cy='42' r='0.5' fill='%23DCE6FF' fill-opacity='0.26'/%3E%3Ccircle cx='96' cy='568' r='0.8' fill='%23DCE6FF' fill-opacity='0.55'/%3E%3Ccircle cx='232' cy='600' r='0.5' fill='%23DCE6FF' fill-opacity='0.45'/%3E%3Ccircle cx='230' cy='51' r='0.9' fill='%239DB6F2' fill-opacity='0.39'/%3E%3Ccircle cx='151' cy='557' r='0.5' fill='%23DCE6FF' fill-opacity='0.54'/%3E%3Ccircle cx='189' cy='109' r='0.9' fill='%23DCE6FF' fill-opacity='0.33'/%3E%3Ccircle cx='103' cy='564' r='1.1' fill='%23DCE6FF' fill-opacity='0.25'/%3E%3Ccircle cx='214' cy='512' r='1.1' fill='%23DCE6FF' fill-opacity='0.67'/%3E%3Ccircle cx='480' cy='603' r='0.8' fill='%23DCE6FF' fill-opacity='0.36'/%3E%3Ccircle cx='188' cy='253' r='0.5' fill='%23DCE6FF' fill-opacity='0.52'/%3E%3Ccircle cx='355' cy='463' r='0.7' fill='%239DB6F2' fill-opacity='0.26'/%3E%3Ccircle cx='528' cy='432' r='0.6' fill='%239DB6F2' fill-opacity='0.31'/%3E%3Ccircle cx='504' cy='435' r='0.5' fill='%23E8CC85' fill-opacity='0.27'/%3E%3Ccircle cx='575' cy='590' r='1.3' fill='%239DB6F2' fill-opacity='0.4'/%3E%3Ccircle cx='362' cy='612' r='0.8' fill='%23DCE6FF' fill-opacity='0.48'/%3E%3Ccircle cx='99' cy='280' r='0.8' fill='%239DB6F2' fill-opacity='0.26'/%3E%3Ccircle cx='321' cy='595' r='1.1' fill='%239DB6F2' fill-opacity='0.39'/%3E%3Ccircle cx='399' cy='359' r='0.5' fill='%23E8CC85' fill-opacity='0.43'/%3E%3Ccircle cx='629' cy='123' r='0.8' fill='%23DCE6FF' fill-opacity='0.67'/%3E%3Ccircle cx='136' cy='257' r='0.8' fill='%23DCE6FF' fill-opacity='0.73'/%3E%3Ccircle cx='86' cy='174' r='0.8' fill='%23DCE6FF' fill-opacity='0.38'/%3E%3Ccircle cx='144' cy='444' r='1.3' fill='%23DCE6FF' fill-opacity='0.63'/%3E%3Ccircle cx='371' cy='393' r='0.6' fill='%23DCE6FF' fill-opacity='0.32'/%3E%3Ccircle cx='241' cy='242' r='0.5' fill='%23DCE6FF' fill-opacity='0.56'/%3E%3Ccircle cx='273' cy='292' r='0.5' fill='%23DCE6FF' fill-opacity='0.53'/%3E%3Ccircle cx='628' cy='583' r='0.7' fill='%23E8CC85' fill-opacity='0.62'/%3E%3Ccircle cx='531' cy='636' r='1.1' fill='%239DB6F2' fill-opacity='0.25'/%3E%3Ccircle cx='576' cy='405' r='0.8' fill='%23DCE6FF' fill-opacity='0.28'/%3E%3Ccircle cx='414' cy='67' r='0.6' fill='%23DCE6FF' fill-opacity='0.34'/%3E%3Ccircle cx='170' cy='116' r='0.7' fill='%239DB6F2' fill-opacity='0.28'/%3E%3Ccircle cx='584' cy='158' r='0.9' fill='%23DCE6FF' fill-opacity='0.43'/%3E%3Ccircle cx='30' cy='76' r='1.3' fill='%23DCE6FF' fill-opacity='0.44'/%3E%3Ccircle cx='262' cy='359' r='0.9' fill='%23DCE6FF' fill-opacity='0.29'/%3E%3Ccircle cx='503' cy='481' r='0.8' fill='%23DCE6FF' fill-opacity='0.27'/%3E%3Ccircle cx='108' cy='354' r='1.1' fill='%23DCE6FF' fill-opacity='0.7'/%3E%3Ccircle cx='169' cy='532' r='0.5' fill='%23DCE6FF' fill-opacity='0.77'/%3E%3Ccircle cx='374' cy='154' r='1.1' fill='%23DCE6FF' fill-opacity='0.24'/%3E%3Ccircle cx='544' cy='309' r='1.1' fill='%239DB6F2' fill-opacity='0.62'/%3E%3Ccircle cx='271' cy='534' r='0.7' fill='%23E8CC85' fill-opacity='0.43'/%3E%3Ccircle cx='232' cy='549' r='0.9' fill='%239DB6F2' fill-opacity='0.41'/%3E%3Ccircle cx='232' cy='631' r='1.3' fill='%239DB6F2' fill-opacity='0.66'/%3E%3Ccircle cx='203' cy='249' r='1.3' fill='%23DCE6FF' fill-opacity='0.69'/%3E%3Ccircle cx='208' cy='534' r='0.8' fill='%23DCE6FF' fill-opacity='0.24'/%3E%3Ccircle cx='32' cy='290' r='0.8' fill='%23DCE6FF' fill-opacity='0.62'/%3E%3Ccircle cx='356' cy='461' r='1.3' fill='%23E8CC85' fill-opacity='0.79'/%3E%3Ccircle cx='377' cy='86' r='0.6' fill='%23DCE6FF' fill-opacity='0.49'/%3E%3Ccircle cx='349' cy='213' r='0.8' fill='%239DB6F2' fill-opacity='0.74'/%3E%3Ccircle cx='5' cy='494' r='1.1' fill='%23DCE6FF' fill-opacity='0.59'/%3E%3Ccircle cx='126' cy='401' r='1.3' fill='%239DB6F2' fill-opacity='0.34'/%3E%3Ccircle cx='186' cy='448' r='1.3' fill='%239DB6F2' fill-opacity='0.27'/%3E%3Ccircle cx='409' cy='478' r='0.8' fill='%239DB6F2' fill-opacity='0.27'/%3E%3Ccircle cx='166' cy='178' r='0.6' fill='%23DCE6FF' fill-opacity='0.56'/%3E%3Ccircle cx='480' cy='153' r='0.9' fill='%239DB6F2' fill-opacity='0.79'/%3E%3Ccircle cx='362' cy='163' r='0.9' fill='%23DCE6FF' fill-opacity='0.23'/%3E%3Ccircle cx='109' cy='543' r='1.1' fill='%23E8CC85' fill-opacity='0.47'/%3E%3Ccircle cx='203' cy='220' r='0.5' fill='%23DCE6FF' fill-opacity='0.39'/%3E%3Ccircle cx='250' cy='604' r='0.7' fill='%23DCE6FF' fill-opacity='0.46'/%3E%3Ccircle cx='138' cy='66' r='1.1' fill='%23DCE6FF' fill-opacity='0.49'/%3E%3Ccircle cx='601' cy='533' r='0.8' fill='%239DB6F2' fill-opacity='0.73'/%3E%3Ccircle cx='137' cy='548' r='0.6' fill='%23DCE6FF' fill-opacity='0.23'/%3E%3Ccircle cx='454' cy='191' r='0.9' fill='%23DCE6FF' fill-opacity='0.68'/%3E%3Ccircle cx='180' cy='148' r='0.8' fill='%239DB6F2' fill-opacity='0.29'/%3E%3Ccircle cx='67' cy='337' r='1.1' fill='%23DCE6FF' fill-opacity='0.54'/%3E%3Ccircle cx='112' cy='577' r='0.5' fill='%23DCE6FF' fill-opacity='0.38'/%3E%3Ccircle cx='104' cy='523' r='0.8' fill='%23DCE6FF' fill-opacity='0.66'/%3E%3Ccircle cx='68' cy='457' r='0.7' fill='%239DB6F2' fill-opacity='0.51'/%3E%3Ccircle cx='528' cy='208' r='1.1' fill='%23DCE6FF' fill-opacity='0.51'/%3E%3Ccircle cx='493' cy='523' r='0.6' fill='%239DB6F2' fill-opacity='0.73'/%3E%3C/svg%3E");
+  background-size: 640px 640px;
+}
+/* capa de contraste: oscurece suavemente el centro, donde vive el contenido */
+:root:not([data-theme="light"]) .fx-espacio::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 70% 80% at 55% 50%, rgba(6, 10, 28, 0.38) 0%, transparent 100%);
+}
+.fx-espacio-lobo {
+  position: absolute; top: 0.2rem; right: 12.5rem; width: 260px; height: auto; z-index: 1;
+  opacity: var(--ds-constelacion);
+}
+.fx-espacio-lobo .l { stroke: #7F97D6; stroke-width: 0.9; stroke-linecap: round; fill: none; opacity: 0.55; }
+.fx-espacio-lobo .e { fill: #C9D6FA; }
+.fx-espacio-lobo .g { fill: var(--ds-oro-claro, #EBC667); }
+@media (max-width: 900px) {
+  .fx-espacio-lobo { width: 170px; top: 0.2rem; right: 3.6rem; opacity: calc(var(--ds-constelacion) * 0.7); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fx-espacio { animation: ds-aparece 0.8s ease-out both; }
+}
+@keyframes ds-aparece { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- Menú lateral ---------- */
+:root:not([data-theme="light"]) .fx-app .fx-nav {
+  background: linear-gradient(180deg, #0A1130 0%, var(--fx-nav-bg) 100%);
+  border-right: 1px solid var(--fx-nav-line);
+}
+
+/* ---------- Superficies: sólidas, con profundidad por tono ---------- */
+:root:not([data-theme="light"]) .fx-app .panel,
+:root:not([data-theme="light"]) .fx-app .card {
+  background: linear-gradient(180deg, #131D45 0%, var(--fx-s1) 62%);
+  border-color: var(--fx-line);
+  box-shadow: 0 1px 0 rgba(150, 175, 255, 0.07) inset, 0 20px 44px -26px rgba(0, 0, 0, 0.85);
+}
+
+/* ---------- Dashboard ---------- */
+/* Corrige una fuga de estilos: Login.css define .sub{margin-bottom:28px} global y alargaba los encabezados de panel (también en modo claro). */
+.fx-app .panel-h .sub { margin: 0; }
+:root:not([data-theme="light"]) .dash-hero { position: relative; }
+:root:not([data-theme="light"]) .dash-hero::before {
+  content: ''; position: absolute; top: 0; left: 1.8rem; width: 112px; height: 2px; z-index: 1;
+  background: linear-gradient(90deg, var(--ds-oro-hondo), transparent);
+}
+:root:not([data-theme="light"]) .dash-hero-side { background: #0D1538; border-left-color: var(--fx-line-2); }
+:root:not([data-theme="light"]) .dash-total {
+  color: var(--ds-oro-claro);
+  background: linear-gradient(180deg, #F3D58A 0%, #D6A52B 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+:root:not([data-theme="light"]) .dash-total-et { color: var(--texto-suave); }
+:root:not([data-theme="light"]) .panel-h { align-items: center; padding-bottom: 0.8rem; margin-bottom: 0.6rem; border-bottom: 1px solid var(--fx-line); }
+:root:not([data-theme="light"]) .panel-h h2 { display: flex; align-items: center; gap: 0.6rem; }
+:root:not([data-theme="light"]) .panel-h h2::before {
+  content: ''; width: 3px; height: 15px; border-radius: 2px; flex: none;
+  background: linear-gradient(180deg, var(--ds-oro-claro), var(--ds-oro-hondo));
+}
+:root:not([data-theme="light"]) .salud { height: 14px; gap: 4px; }
+:root:not([data-theme="light"]) .salud span { border-radius: 4px; }
+:root:not([data-theme="light"]) .dash-dato .ic { border: 1px solid var(--fx-line-2); }
+:root:not([data-theme="light"]) .dash-dato + .dash-dato { border-top-color: var(--fx-line-2); }
+:root:not([data-theme="light"]) .barra .pista { background: #0A1233; box-shadow: inset 0 0 0 1px var(--fx-line); }
+:root:not([data-theme="light"]) .barra .relleno { background: linear-gradient(90deg, #4468BA, #6EA4F4); }
+:root:not([data-theme="light"]) .barra.top .relleno { background: linear-gradient(90deg, var(--ds-oro-hondo), var(--ds-oro-claro)); }
+:root:not([data-theme="light"]) .fecha-tile { background: #0D1538; border-color: var(--fx-line-2); }
+:root:not([data-theme="light"]) .fecha-tile b { color: var(--ds-oro-claro); }
+:root:not([data-theme="light"]) .actividad .av { background: linear-gradient(160deg, var(--fx-s3), var(--fx-s2)); border: 1px solid var(--fx-line-2); }
+:root:not([data-theme="light"]) .dash-refrescar { background: var(--fx-s1); border-color: var(--fx-line-2); }

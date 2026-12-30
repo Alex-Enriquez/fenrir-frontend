@@ -22,6 +22,7 @@ import Directorio from './pages/Directorio'
 import Login from './pages/Login'
 import BotonTema from './components/BotonTema'
 import Campana from './components/Campana'
+import FondoEspacial from './components/FondoEspacial'
 import ModoConsulta from './components/ModoConsulta'
 import { useEsAdmin } from './context/perfil'
 import { useAplicarTema } from './context/tema'
@@ -103,6 +104,7 @@ function AppLayout() {
   const esAdmin = useEsAdmin()
   return (
     <div className={esAdmin === true ? 'fx-app' : 'fx-app modo-consulta'}>
+      <FondoEspacial />
       <Sidebar abierta={menuAbierto} onCerrar={() => setMenuAbierto(false)} />
       <Onboarding />
       <div className="fx-main-col">
