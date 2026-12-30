@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import axios from 'axios'
 import { Plus } from '../ui/icons'
 import { API_URL } from '../config'
+import { urlFoto } from '../utils/urlFoto'
 import { useEsAdmin } from '../context/perfil'
 
 const inputStyle = {
@@ -47,6 +48,12 @@ function EquipoForm({ categorias, equipoInicial, onSubmit, onCancel, onCategoria
   const [nombreNuevaCategoria, setNombreNuevaCategoria] = useState('')
   const [guardando, setGuardando] = useState(false)
   const esAdmin = useEsAdmin()
+  // Fotografía: se sube después de guardar el equipo (así también funciona en un equipo nuevo)
+  const [foto, setFoto] = useState(null)
+  const [quitarFoto, setQuitarFoto] = useState(false)
+  const [errorFoto, setErrorFoto] = useState('')
+  const fotoPrevia = useMemo(() => (foto ? URL.createObjectURL(foto) : ''), [foto])
+  useEffect(() => () => { if (fotoPrevia) URL.revokeObjectURL(fotoPrevia) }, [fotoPrevia])
   const esNuevo = !equipoInicial
   // Número que recibirá el equipo nuevo (solo para mostrarlo; el definitivo lo asigna el servidor al guardar)
   const [inventarioSugerido, setInventarioSugerido] = useState('')
@@ -101,8 +108,21 @@ function EquipoForm({ categorias, equipoInicial, onSubmit, onCancel, onCategoria
       ...(muestraAlmacenamiento ? [] : ['disco_capacidad']),
     ]
     noAplica.forEach(campo => { payload[campo] = esNuevo ? '' : (equipoInicial?.[campo] ?? '') })
-    Promise.resolve(onSubmit(payload)).finally(() => setGuardando(false))
+    Promise.resolve(onSubmit(payload, { foto, quitarFoto })).finally(() => setGuardando(false))
   }
+
+  const elegirFoto = (e) => {
+    const archivo = e.target.files?.[0]
+    e.target.value = ''
+    if (!archivo) return
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(archivo.type)) { setErrorFoto('Solo se aceptan fotos JPG, PNG o WEBP.'); return }
+    if (archivo.size > 10 * 1024 * 1024) { setErrorFoto('La foto pesa más de 10 MB. Elige una más pequeña.'); return }
+    setErrorFoto('')
+    setQuitarFoto(false)
+    setFoto(archivo)
+  }
+  const fotoActual = !quitarFoto && !foto && equipoInicial?.foto_url ? urlFoto(equipoInicial.foto_url) : ''
+  const miniatura = fotoPrevia || fotoActual
 
   const crearCategoria = () => {
     if (!nombreNuevaCategoria.trim()) return
@@ -171,7 +191,7 @@ function EquipoForm({ categorias, equipoInicial, onSubmit, onCancel, onCategoria
           <select name="estado" value={form.estado} onChange={handleChange} style={inputStyle}>
             <option value="disponible">Disponible</option>
             <option value="asignado">Asignado</option>
-            <option value="reparacion">En reparación</option>
+            <option value="reparacion">Mantenimiento</option>
             <option value="baja">De baja</option>
           </select>
         </div>
@@ -305,6 +325,29 @@ function EquipoForm({ categorias, equipoInicial, onSubmit, onCancel, onCategoria
 
       <label style={labelStyle}>Ubicación</label>
       <input name="ubicacion" value={form.ubicacion} onChange={handleChange} style={inputStyle} />
+
+      <div className="form-section-title">Fotografía</div>
+      <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', marginBottom: '0.4rem' }}>
+        <div style={{ width: 96, height: 72, borderRadius: 8, border: '1px solid var(--campo-borde)', background: 'var(--campo-bg-2)', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', color: 'var(--texto-5)', fontSize: '0.72rem', textAlign: 'center' }}>
+          {miniatura ? <img src={miniatura} alt="Foto del equipo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : 'Sin foto'}
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <label style={{ ...enlaceStyle, textDecoration: 'none', border: '1px solid var(--campo-borde)', borderRadius: 6, padding: '0.4rem 0.8rem', color: 'var(--texto-claro)' }}>
+            {miniatura ? 'Cambiar foto' : 'Elegir foto'}
+            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={elegirFoto} style={{ display: 'none' }} />
+          </label>
+          {foto && (
+            <button type="button" style={enlaceStyle} onClick={() => setFoto(null)}>Descartar la nueva</button>
+          )}
+          {!foto && fotoActual && esAdmin && (
+            <button type="button" style={enlaceStyle} onClick={() => setQuitarFoto(true)}>Quitar foto</button>
+          )}
+          {quitarFoto && (
+            <button type="button" style={enlaceStyle} onClick={() => setQuitarFoto(false)}>Deshacer (se quita al guardar)</button>
+          )}
+        </div>
+      </div>
+      <div style={notaStyle}>{errorFoto || 'JPG, PNG o WEBP. Se ajusta sola de tamaño al guardar.'}</div>
 
       <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.5rem' }}>
         <button

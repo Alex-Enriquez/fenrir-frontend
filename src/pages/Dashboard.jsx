@@ -10,7 +10,7 @@ const DIA = 86400000
 const ESTADOS = [
   { key: 'asignado', nombre: 'Asignados', color: 'var(--fx-info)' },
   { key: 'disponible', nombre: 'Disponibles', color: 'var(--fx-ok)' },
-  { key: 'reparacion', nombre: 'En reparación', color: 'var(--fx-warn)' },
+  { key: 'reparacion', nombre: 'En mantenimiento', color: 'var(--fx-warn)' },
   { key: 'baja', nombre: 'De baja', color: 'var(--fx-faint)' },
 ]
 
@@ -102,7 +102,7 @@ function calcular(d) {
   }
   if (c.reparacion > 0) {
     const nombres = equipos.filter((x) => x.estado === 'reparacion').map((x) => `${x.marca} ${x.modelo}`)
-    atencion.push({ nivel: 'media', orden: 1000, titulo: `${plural(c.reparacion, 'equipo', 'equipos')} en reparación`, detalle: lista(nombres), a: '/equipos' })
+    atencion.push({ nivel: 'media', orden: 1000, titulo: `${plural(c.reparacion, 'equipo', 'equipos')} en mantenimiento`, detalle: lista(nombres), a: '/equipos?estado=reparacion' })
   }
   if (ok.empleados && ok.asignaciones) {
     const conEquipo = new Set(activasEquipo.map((a) => a.empleado))
@@ -253,10 +253,10 @@ function Dashboard() {
               </div>
               <div className="salud-leyenda">
                 {ESTADOS.map((e) => (
-                  <div key={e.key} className="salud-item" style={{ '--c': e.color }}>
+                  <Link key={e.key} to={`/equipos?estado=${e.key}`} className="salud-item" style={{ '--c': e.color }} title={`Ver equipos: ${e.nombre.toLowerCase()}`}>
                     <i /> {e.nombre} <b>{c[e.key]}</b>
                     <span>{Math.round((c[e.key] / c.total) * 100)}%</span>
-                  </div>
+                  </Link>
                 ))}
               </div>
             </>

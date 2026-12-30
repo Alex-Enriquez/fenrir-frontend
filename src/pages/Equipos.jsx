@@ -1,12 +1,16 @@
 import { useState, useEffect, useMemo } from 'react'
 import axios from 'axios'
-import { Plus, Pencil, Trash2, Search, ArrowUpDown, Laptop, Monitor as MonitorIcon, Server, HelpCircle, Download, Printer, Tablet, Display, Smartphone, Phone } from '../ui/icons'
+import { useSearchParams } from 'react-router-dom'
+import { Plus, Pencil, Trash2, Search, ArrowUpDown, Laptop, Monitor as MonitorIcon, Server, HelpCircle, Download, Printer, Tablet, Display, Smartphone, Phone, LayoutGrid, List } from '../ui/icons'
 import Modal from '../components/Modal'
 import EquipoForm from '../components/EquipoForm'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { descargarArchivo } from '../utils/descargarArchivo'
 import ImportarExcelForm from '../components/ImportarExcelForm'
 import { API_URL } from '../config'
+import { mensajeServidor } from '../ui/mensajes'
+import { ESTADO_NOMBRE } from '../ui/estados'
+import { urlFoto } from '../utils/urlFoto'
 
 const badgeColors = {
   disponible: { bg: 'var(--exito-bg)', color: 'var(--exito-texto)' },
@@ -19,7 +23,7 @@ const filtros = [
   { key: 'todos', label: 'Todos' },
   { key: 'disponible', label: 'Disponibles' },
   { key: 'asignado', label: 'Asignados' },
-  { key: 'reparacion', label: 'En reparación' },
+  { key: 'reparacion', label: 'Mantenimiento' },
   { key: 'baja', label: 'De baja' },
 ]
 
@@ -35,10 +39,10 @@ const iconosCategoria = [
   [/servidor|server/, Server],
 ]
 
-function IconoCategoria({ nombre }) {
+function IconoCategoria({ nombre, size = 15 }) {
   const key = (nombre || '').toLowerCase()
   const Icon = (iconosCategoria.find(([patron]) => patron.test(key)) || [null, HelpCircle])[1]
-  return <Icon size={15} color="#8892AB" />
+  return <Icon size={size} color="#8892AB" />
 }
 
 function EstadoBadge({ estado }) {
@@ -49,8 +53,56 @@ function EstadoBadge({ estado }) {
       padding: '0.25rem 0.65rem', borderRadius: '999px',
       fontSize: '0.8rem', fontWeight: 600, textTransform: 'capitalize',
     }}>
-      {estado}
+      {ESTADO_NOMBRE[estado] || estado}
     </span>
+  )
+}
+
+function Responsable({ equipo }) {
+  if (equipo.responsable) return <span>{equipo.responsable}</span>
+  if (equipo.estado === 'baja') return <span style={{ color: 'var(--texto-5)' }}>—</span>
+  return <span style={{ color: 'var(--texto-4)', fontStyle: 'italic' }}>Sin responsable</span>
+}
+
+// Foto del equipo; si no tiene (o no carga) se muestra el ícono de su categoría
+function FotoEquipo({ equipo, tamano, ancho = '100%', alto }) {
+  const [fallo, setFallo] = useState(false)
+  const src = equipo.foto_url && !fallo ? urlFoto(equipo.foto_url) : ''
+  const caja = { width: ancho, height: alto, borderRadius: '8px', overflow: 'hidden', background: 'var(--campo-bg-2)', border: '1px solid var(--campo-borde)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }
+  return (
+    <div style={caja}>
+      {src
+        ? <img src={src} alt={`${equipo.marca} ${equipo.modelo}`} loading="lazy" onError={() => setFallo(true)} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+        : <span style={{ opacity: 0.8, display: 'flex' }}><IconoCategoria nombre={equipo.categoria_nombre} size={tamano} /></span>}
+    </div>
+  )
+}
+
+function TarjetaEquipo({ equipo, onEditar, onEliminar }) {
+  const botonAccion = (fondo, color) => ({ background: fondo, border: 'none', borderRadius: '6px', padding: '0.4rem', color, display: 'flex' })
+  return (
+    <div className="card" style={{ padding: '0.75rem', display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+      <div style={{ aspectRatio: '4 / 3', display: 'flex' }}>
+        <FotoEquipo equipo={equipo} tamano={44} alto="100%" />
+      </div>
+      <div style={{ minWidth: 0 }}>
+        <div style={{ fontWeight: 700, color: 'var(--texto-fuerte)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={`${equipo.marca} ${equipo.modelo}`}>
+          {equipo.marca} {equipo.modelo}
+        </div>
+        <div className="fx-mono" style={{ fontSize: '0.78rem', color: 'var(--acento-texto)' }}>{equipo.numero_inventario || 'Sin inventario'}</div>
+        <div style={{ fontSize: '0.82rem', color: 'var(--texto-tenue)', marginTop: '0.2rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+          <IconoCategoria nombre={equipo.categoria_nombre} /> {equipo.categoria_nombre}
+        </div>
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
+        <EstadoBadge estado={equipo.estado} />
+        <span style={{ fontSize: '0.82rem' }}><Responsable equipo={equipo} /></span>
+      </div>
+      <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
+        <button onClick={() => onEditar(equipo)} title="Editar" style={botonAccion('var(--edit-bg)', 'var(--edit-texto)')}><Pencil size={16} /></button>
+        <button onClick={() => onEliminar(equipo)} title="Eliminar" style={botonAccion('var(--peligro-bg)', 'var(--peligro-texto)')}><Trash2 size={16} /></button>
+      </div>
+    </div>
   )
 }
 
@@ -61,7 +113,18 @@ function Equipos() {
   const [error, setError] = useState(null)
 
   const [busqueda, setBusqueda] = useState('')
-  const [filtroActivo, setFiltroActivo] = useState('todos')
+  // El filtro vive en la dirección (?estado=disponible): así el Dashboard puede enlazar directo a cada uno
+  const [params, setParams] = useSearchParams()
+  const estadoUrl = params.get('estado')
+  const filtroActivo = filtros.some(f => f.key === estadoUrl) ? estadoUrl : 'todos'
+  const setFiltroActivo = (key) => setParams(key === 'todos' ? {} : { estado: key }, { replace: true })
+  const [vista, setVistaEstado] = useState(() => {
+    try { return localStorage.getItem('fenrir.equipos.vista') === 'cuadricula' ? 'cuadricula' : 'lista' } catch { return 'lista' }
+  })
+  const setVista = (v) => {
+    setVistaEstado(v)
+    try { localStorage.setItem('fenrir.equipos.vista', v) } catch { /* sin almacenamiento: solo no se recuerda */ }
+  }
   const [orden, setOrden] = useState({ campo: null, dir: 1 })
 
   const [modalAbierto, setModalAbierto] = useState(false)
@@ -101,7 +164,7 @@ function Equipos() {
     let lista = equipos.filter(e => {
       const coincideFiltro = filtroActivo === 'todos' || e.estado === filtroActivo
       const texto = busqueda.trim().toLowerCase()
-      const coincideBusqueda = !texto || [e.marca, e.modelo, e.numero_serie, e.imei, e.categoria_nombre]
+      const coincideBusqueda = !texto || [e.marca, e.modelo, e.numero_serie, e.numero_inventario, e.imei, e.categoria_nombre, e.responsable]
         .some(campo => (campo || '').toLowerCase().includes(texto))
       return coincideFiltro && coincideBusqueda
     })
@@ -138,21 +201,35 @@ function Equipos() {
     setEquipoEditando(null)
   }
 
-   const handleGuardar = (form) => {
-    const payload = { ...form }
-    const peticion = equipoEditando
-      ? axios.put(`${API_URL}/equipos/${equipoEditando.id}/`, payload)
-      : axios.post(`${API_URL}/equipos/`, payload)
-
-    return peticion
-      .then(() => {
-        cerrarModal()
-        cargarDatos()
-      })
-      .catch(err => {
-        alert('Error al guardar. Revisa que todos los campos requeridos estén llenos.')
-        console.error(err.response?.data || err)
-      })
+  const handleGuardar = async (form, extras = {}) => {
+    let guardado
+    try {
+      const res = equipoEditando
+        ? await axios.put(`${API_URL}/equipos/${equipoEditando.id}/`, { ...form })
+        : await axios.post(`${API_URL}/equipos/`, { ...form })
+      guardado = res.data
+    } catch (err) {
+      alert(mensajeServidor(err, 'Error al guardar. Revisa que todos los campos requeridos estén llenos.'))
+      console.error(err.response?.data || err)
+      return
+    }
+    // La foto va aparte (el equipo ya quedó guardado): si falla, se avisa sin perder lo demás.
+    let avisoFoto = null
+    try {
+      if (extras.foto) {
+        const datos = new FormData()
+        datos.append('foto', extras.foto)
+        await axios.post(`${API_URL}/equipos/${guardado.id}/foto/`, datos)
+      } else if (extras.quitarFoto && equipoEditando) {
+        await axios.delete(`${API_URL}/equipos/${guardado.id}/foto/`)
+      }
+    } catch (err) {
+      avisoFoto = mensajeServidor(err, 'No se pudo guardar la foto.')
+      console.error(err.response?.data || err)
+    }
+    cerrarModal()
+    cargarDatos()
+    if (avisoFoto) alert(`El equipo se guardó, pero la foto no: ${avisoFoto}`)
   }
 
   const confirmarEliminar = () => {
@@ -173,11 +250,13 @@ function Equipos() {
   if (error) return <p style={{ color: 'var(--peligro-texto)' }}>{error}</p>
 
   const columnas = [
+    { key: 'numero_inventario', label: 'Inventario' },
     { key: 'marca', label: 'Marca' },
     { key: 'modelo', label: 'Modelo' },
     { key: 'numero_serie', label: 'N° Serie' },
     { key: 'categoria_nombre', label: 'Categoría' },
     { key: 'estado', label: 'Estado' },
+    { key: 'responsable', label: 'Responsable' },
   ]
 
   return (
@@ -224,7 +303,7 @@ function Equipos() {
         <input
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
-          placeholder="Buscar por marca, modelo, número de serie, IMEI o categoría..."
+          placeholder="Buscar por marca, modelo, serie, inventario, IMEI, categoría o responsable..."
           style={{
             width: '100%', padding: '0.65rem 1rem 0.65rem 2.5rem', borderRadius: '10px',
             border: '1px solid var(--campo-borde)', backgroundColor: 'var(--campo-bg-2)',
@@ -249,8 +328,33 @@ function Equipos() {
             {f.label} ({f.key === 'todos' ? conteos.todos : (conteos[f.key] || 0)})
           </button>
         ))}
+        <span style={{ marginLeft: 'auto', display: 'inline-flex', border: '1px solid var(--campo-borde)', borderRadius: '8px', overflow: 'hidden' }} role="group" aria-label="Tipo de vista">
+          {[['lista', 'Lista', List], ['cuadricula', 'Cuadrícula', LayoutGrid]].map(([key, nombre, Icono]) => (
+            <button
+              key={key} onClick={() => setVista(key)} title={`Vista de ${nombre.toLowerCase()}`} aria-pressed={vista === key}
+              style={{
+                display: 'flex', alignItems: 'center', gap: '0.35rem', padding: '0.4rem 0.75rem', border: 'none',
+                backgroundColor: vista === key ? 'rgba(248,194,46,0.12)' : 'transparent',
+                color: vista === key ? 'var(--acento-texto)' : 'var(--texto-tenue)', fontSize: '0.82rem', fontWeight: vista === key ? 600 : 500,
+              }}
+            >
+              <Icono size={15} /> {nombre}
+            </button>
+          ))}
+        </span>
       </div>
 
+      {vista === 'cuadricula' ? (
+        equiposFiltrados.length === 0 ? (
+          <div className="card" style={{ textAlign: 'center', color: 'var(--texto-4)', padding: '2rem' }}>No se encontraron equipos con esos criterios.</div>
+        ) : (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '1rem' }}>
+            {equiposFiltrados.map(equipo => (
+              <TarjetaEquipo key={equipo.id} equipo={equipo} onEditar={abrirEditar} onEliminar={setEquipoAEliminar} />
+            ))}
+          </div>
+        )
+      ) : (
       <div className="card">
         <table>
           <thead>
@@ -271,14 +375,20 @@ function Equipos() {
           <tbody>
             {equiposFiltrados.length === 0 ? (
               <tr>
-                <td colSpan={8} style={{ textAlign: 'center', color: 'var(--texto-4)', padding: '2rem' }}>
+                <td colSpan={10} style={{ textAlign: 'center', color: 'var(--texto-4)', padding: '2rem' }}>
                   No se encontraron equipos con esos criterios.
                 </td>
               </tr>
             ) : (
               equiposFiltrados.map((equipo, i) => (
                 <tr key={equipo.id} style={{ backgroundColor: i % 2 === 1 ? 'rgba(var(--velo-rgb), 0.015)' : 'transparent' }}>
-                  <td>{equipo.marca}</td>
+                  <td className="fx-mono">{equipo.numero_inventario}</td>
+                  <td>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}>
+                      {equipo.foto_url && <FotoEquipo equipo={equipo} tamano={16} ancho="34px" alto="34px" />}
+                      {equipo.marca}
+                    </span>
+                  </td>
                   <td>{equipo.modelo}</td>
                   <td className="fx-mono">
                     {equipo.numero_serie}
@@ -290,6 +400,7 @@ function Equipos() {
                     </span>
                   </td>
                   <td><EstadoBadge estado={equipo.estado} /></td>
+                  <td><Responsable equipo={equipo} /></td>
                   <td>{equipo.procesador}</td>
                   <td>{equipo.memoria_ram}</td>
                   <td>
@@ -316,6 +427,7 @@ function Equipos() {
           </tbody>
         </table>
       </div>
+      )}
 
       <Modal
         isOpen={modalAbierto}
