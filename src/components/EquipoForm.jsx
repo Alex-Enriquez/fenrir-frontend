@@ -51,6 +51,14 @@ function EquipoForm({ categorias, equipoInicial, onSubmit, onCancel, onCategoria
   // Número que recibirá el equipo nuevo (solo para mostrarlo; el definitivo lo asigna el servidor al guardar)
   const [inventarioSugerido, setInventarioSugerido] = useState('')
   const [inventarioManual, setInventarioManual] = useState(false)
+  // Qué campos se muestran depende del «tipo de formulario» de la categoría (computadora, móvil u otro)
+  const [categoriasCreadas, setCategoriasCreadas] = useState([])
+  const categoriaElegida = [...categorias, ...categoriasCreadas].find(c => String(c.id) === String(form.categoria))
+  const perfil = categoriaElegida?.perfil || null
+  const muestraImei = perfil === 'movil'
+  const muestraComputo = perfil === 'computo'
+  const muestraAlmacenamiento = perfil === 'computo' || perfil === 'movil'
+  const linea = equipoInicial?.linea_telefonica
 
   useEffect(() => {
     if (equipoInicial) {
@@ -85,13 +93,22 @@ function EquipoForm({ categorias, equipoInicial, onSubmit, onCancel, onCategoria
     setGuardando(true)
     // Equipo nuevo sin número escrito a mano: se manda vacío y el servidor asigna el siguiente.
     const numero_inventario = esNuevo && !inventarioManual ? '' : (form.numero_inventario || '')
-    Promise.resolve(onSubmit({ ...form, memoria_ram, numero_inventario })).finally(() => setGuardando(false))
+    const payload = { ...form, memoria_ram, numero_inventario }
+    // Lo que no aplica a esta categoría: en un equipo nuevo se manda vacío; al editar se manda tal como estaba (no se borra nada).
+    const noAplica = [
+      ...(muestraImei ? [] : ['imei']),
+      ...(muestraComputo ? [] : ['procesador', 'memoria_ram', 'disco_tipo']),
+      ...(muestraAlmacenamiento ? [] : ['disco_capacidad']),
+    ]
+    noAplica.forEach(campo => { payload[campo] = esNuevo ? '' : (equipoInicial?.[campo] ?? '') })
+    Promise.resolve(onSubmit(payload)).finally(() => setGuardando(false))
   }
 
   const crearCategoria = () => {
     if (!nombreNuevaCategoria.trim()) return
     axios.post(`${API_URL}/categorias-equipo/`, { nombre: nombreNuevaCategoria.trim() })
       .then(res => {
+        setCategoriasCreadas(prev => [...prev, res.data])
         setForm(prev => ({ ...prev, categoria: res.data.id }))
         setNombreNuevaCategoria('')
         setCreandoCategoria(false)
@@ -211,16 +228,26 @@ function EquipoForm({ categorias, equipoInicial, onSubmit, onCancel, onCategoria
         </div>
       </div>
 
-      <div style={rowStyle}>
-        <div style={{ flex: 1 }}>
-          <label style={labelStyle}>IMEI</label>
-          <input name="imei" value={form.imei || ''} onChange={handleChange} style={inputStyle} placeholder="Solo celulares y tablets con SIM" maxLength={20} />
+      {muestraImei && (
+        <div style={rowStyle}>
+          <div style={{ flex: 1 }}>
+            <label style={labelStyle}>IMEI</label>
+            <input name="imei" value={form.imei || ''} onChange={handleChange} style={inputStyle} placeholder="Si tiene SIM" maxLength={20} />
+          </div>
+          <div style={{ flex: 1 }}>
+            <label style={labelStyle}>Línea telefónica</label>
+            <input
+              value={linea ? `${linea.numero}${linea.operador ? ` · ${linea.operador}` : ''}` : 'Sin línea asignada'}
+              readOnly disabled aria-label="Línea telefónica" style={{ ...inputStyle, marginBottom: '0.3rem' }}
+            />
+            <div style={notaStyle}>Se administra en el Directorio.</div>
+          </div>
         </div>
-        <div style={{ flex: 1 }} />
-      </div>
+      )}
 
-      <div className="form-section-title">Especificaciones técnicas</div>
+      {muestraAlmacenamiento && <div className="form-section-title">Especificaciones técnicas</div>}
 
+      {muestraComputo && (<>
       <label style={labelStyle}>Procesador (si aplica)</label>
       <input name="procesador" value={form.procesador} onChange={handleChange} style={inputStyle} placeholder="ej. Intel Core i7-7600U" />
 
@@ -246,9 +273,10 @@ function EquipoForm({ categorias, equipoInicial, onSubmit, onCancel, onCategoria
           <option value="SO-DIMM">SO-DIMM</option>
         </select>
       </div>
+      </>)}
 
-      <div style={rowStyle}>
-        <div style={{ flex: 1 }}>
+      {muestraAlmacenamiento && (<div style={rowStyle}>
+        {muestraComputo && (<div style={{ flex: 1 }}>
           <label style={labelStyle}>Tipo de disco (si aplica)</label>
           <select name="disco_tipo" value={form.disco_tipo} onChange={handleChange} style={inputStyle}>
             <option value="">-- Selecciona --</option>
@@ -257,11 +285,13 @@ function EquipoForm({ categorias, equipoInicial, onSubmit, onCancel, onCategoria
             <option value="M2">M.2 NVMe</option>
             <option value="MIXTO">Mixto (SSD+HDD)</option>
           </select>
-        </div>
+        </div>)}
         <div style={{ flex: 1 }}>
-          <label style={labelStyle}>Capacidad de disco</label>
+          <label style={labelStyle}>{muestraComputo ? 'Capacidad de disco' : 'Capacidad de almacenamiento'}</label>
           <select name="disco_capacidad" value={form.disco_capacidad} onChange={handleChange} style={inputStyle}>
             <option value="">-- Selecciona --</option>
+            <option value="32 GB">32 GB</option>
+            <option value="64 GB">64 GB</option>
             <option value="128 GB">128 GB</option>
             <option value="256 GB">256 GB</option>
             <option value="512 GB">512 GB</option>
@@ -269,7 +299,7 @@ function EquipoForm({ categorias, equipoInicial, onSubmit, onCancel, onCategoria
             <option value="2 TB">2 TB</option>
           </select>
         </div>
-      </div>
+      </div>)}
 
       <div className="form-section-title">Ubicación</div>
 

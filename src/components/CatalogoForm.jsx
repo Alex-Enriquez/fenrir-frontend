@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { PERFILES_FORMULARIO } from '../ui/perfiles'
 
 const inputStyle = {
   width: '100%', padding: '0.6rem 0.8rem', borderRadius: '6px',
@@ -8,12 +9,12 @@ const inputStyle = {
 const labelStyle = { display: 'block', marginBottom: '0.35rem', color: 'var(--texto-2)', fontSize: '0.85rem' }
 
 // Formulario de un elemento de catálogo: nombre y, solo en los tipos de licencia, el proveedor.
-function CatalogoForm({ inicial, conProveedor, ejemploNombre, onSubmit, onCancel }) {
-  const [form, setForm] = useState({ nombre: '', proveedor: '' })
+function CatalogoForm({ inicial, conProveedor, conPerfil, ejemploNombre, onSubmit, onCancel }) {
+  const [form, setForm] = useState({ nombre: '', proveedor: '', perfil: '' })
   const [guardando, setGuardando] = useState(false)
 
   useEffect(() => {
-    setForm({ nombre: inicial?.nombre || '', proveedor: inicial?.proveedor || '' })
+    setForm({ nombre: inicial?.nombre || '', proveedor: inicial?.proveedor || '', perfil: inicial?.perfil || '' })
   }, [inicial])
 
   const handleChange = (e) => {
@@ -34,6 +35,19 @@ function CatalogoForm({ inicial, conProveedor, ejemploNombre, onSubmit, onCancel
         id="catalogo-nombre" name="nombre" value={form.nombre} onChange={handleChange}
         required autoFocus maxLength={100} style={inputStyle} placeholder={ejemploNombre}
       />
+
+      {conPerfil && (
+        <>
+          <label htmlFor="catalogo-perfil" style={labelStyle}>Tipo de formulario</label>
+          <select id="catalogo-perfil" name="perfil" value={form.perfil} onChange={handleChange} style={{ ...inputStyle, marginBottom: '0.3rem' }}>
+            {!inicial && <option value="">Automático (según el nombre)</option>}
+            {Object.entries(PERFILES_FORMULARIO).map(([clave, etiqueta]) => <option key={clave} value={clave}>{etiqueta}</option>)}
+          </select>
+          <div style={{ fontSize: '0.75rem', color: 'var(--texto-2)', marginBottom: '1rem' }}>
+            Define qué campos pide el formulario de los equipos de esta categoría.
+          </div>
+        </>
+      )}
 
       {conProveedor && (
         <>

@@ -4,6 +4,7 @@ import { Plus, Pencil, Trash2, Building2, Monitor, KeyRound, Lock } from '../ui/
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import CatalogoForm from '../components/CatalogoForm'
+import { PERFILES_FORMULARIO } from '../ui/perfiles'
 import AccesoDenegado from '../components/AccesoDenegado'
 import Toast from '../components/Toast'
 import { useEsAdmin } from '../context/perfil'
@@ -18,7 +19,7 @@ const CATALOGOS = [
   },
   {
     clave: 'categorias-equipo', titulo: 'Categorías de equipo', icono: Monitor, singular: 'categoría de equipo',
-    nuevo: 'Nueva categoría de equipo', uso: ['equipo', 'equipos'], ejemplo: 'ej. Laptop, Monitor, Celular',
+    nuevo: 'Nueva categoría de equipo', conPerfil: true, uso: ['equipo', 'equipos'], ejemplo: 'ej. Laptop, Monitor, Celular',
     ayuda: 'Laptop, monitor, celular, etc. Se eligen al registrar un equipo.',
   },
   {
@@ -86,6 +87,7 @@ function Catalogos() {
   const handleGuardar = (form) => {
     const datos = { nombre: form.nombre.trim() }
     if (cat.conProveedor) datos.proveedor = (form.proveedor || '').trim()
+    if (cat.conPerfil && form.perfil) datos.perfil = form.perfil
     const peticion = editando
       ? axios.put(`${API_URL}/${clave}/${editando.id}/`, datos)
       : axios.post(`${API_URL}/${clave}/`, datos)
@@ -157,6 +159,7 @@ function Catalogos() {
             <tr>
               <th>Nombre</th>
               {cat.conProveedor && <th>Proveedor</th>}
+              {cat.conPerfil && <th>Formulario</th>}
               <th>En uso</th>
               <th style={{ width: '110px' }} />
             </tr>
@@ -168,6 +171,7 @@ function Catalogos() {
                 <tr key={item.id} style={{ backgroundColor: i % 2 === 1 ? 'rgba(var(--velo-rgb), 0.015)' : 'transparent' }}>
                   <td>{item.nombre}</td>
                   {cat.conProveedor && <td style={{ color: 'var(--texto-tenue)' }}>{item.proveedor || '—'}</td>}
+                  {cat.conPerfil && <td style={{ color: 'var(--texto-tenue)' }}>{PERFILES_FORMULARIO[item.perfil] || '—'}</td>}
                   <td style={{ color: enUso ? 'var(--texto-claro)' : 'var(--texto-4)' }}>{etiquetaUso(item.usos || 0)}</td>
                   <td>
                     <div style={{ display: 'flex', gap: '0.4rem', justifyContent: 'flex-end' }}>
@@ -200,7 +204,7 @@ function Catalogos() {
 
       <Modal isOpen={modalAbierto} onClose={cerrarModal} title={editando ? `Editar ${cat.singular}` : cat.nuevo}>
         <CatalogoForm
-          inicial={editando} conProveedor={!!cat.conProveedor} ejemploNombre={cat.ejemplo}
+          inicial={editando} conProveedor={!!cat.conProveedor} conPerfil={!!cat.conPerfil} ejemploNombre={cat.ejemplo}
           onSubmit={handleGuardar} onCancel={cerrarModal}
         />
       </Modal>
