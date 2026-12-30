@@ -94,7 +94,7 @@ function FichaEquipo({ equipo, onEditar, onCerrar }) {
       )}
 
       <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.2rem' }}>
-        <button type="button" onClick={() => onEditar(equipo)} style={{ flex: 1, backgroundColor: 'var(--accion)', color: 'var(--sobre-accion)', border: 'none', padding: '0.65rem 1.25rem', borderRadius: 6, fontWeight: 'bold' }}>Editar equipo</button>
+        <button data-solo-admin type="button" onClick={() => onEditar(equipo)} style={{ flex: 1, backgroundColor: 'var(--accion)', color: 'var(--sobre-accion)', border: 'none', padding: '0.65rem 1.25rem', borderRadius: 6, fontWeight: 'bold' }}>Editar equipo</button>
         <button type="button" onClick={onCerrar} style={{ flex: 1, backgroundColor: 'var(--cancel-bg)', color: 'var(--cancel-texto)', border: '1px solid var(--cancel-borde)', padding: '0.65rem 1.25rem', borderRadius: 6 }}>Cerrar</button>
       </div>
     </div>

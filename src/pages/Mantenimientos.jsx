@@ -103,7 +103,7 @@ function Mantenimientos() {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
         <h1 style={{ color: 'var(--acento-texto)', margin: 0 }}>Mantenimientos</h1>
-        <button
+        <button data-solo-admin
           onClick={abrirNuevo}
           style={{
             display: 'flex', alignItems: 'center', gap: '0.5rem',
@@ -161,14 +161,14 @@ function Mantenimientos() {
                   <td>{m.costo ? `$${m.costo}` : '—'}</td>
                   <td>
                     <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
-                      <button
+                      <button data-solo-admin
                         onClick={() => abrirEditar(m)}
                         title="Editar"
                         style={{ background: 'var(--edit-bg)', border: 'none', borderRadius: '6px', padding: '0.4rem', color: 'var(--edit-texto)', display: 'flex' }}
                       >
                         <Pencil size={16} />
                       </button>
-                      <button
+                      <button data-solo-admin
                         onClick={() => setMantenimientoAEliminar(m)}
                         title="Eliminar"
                         style={{ background: 'var(--peligro-bg)', border: 'none', borderRadius: '6px', padding: '0.4rem', color: 'var(--peligro-texto)', display: 'flex' }}

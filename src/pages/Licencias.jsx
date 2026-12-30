@@ -140,7 +140,7 @@ function Licencias() {
             <Download size={14} /> Exportar Excel
           </button>
         </div>
-        <button
+        <button data-solo-admin
           onClick={() => setModalAbierto(true)}
           style={{
             display: 'flex', alignItems: 'center', gap: '0.5rem',
@@ -192,7 +192,7 @@ function Licencias() {
                 onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-2px)'}
                 onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}
               >
-                <button
+                <button data-solo-admin
                   onClick={(e) => { e.stopPropagation(); setTipoAEliminar(t.tipo) }}
                   title="Eliminar tipo de licencia"
                   style={{

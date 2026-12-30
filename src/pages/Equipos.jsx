@@ -103,8 +103,8 @@ function TarjetaEquipo({ equipo, onVer, onEditar, onEliminar }) {
         </div>
         <div className="eq-acciones">
           <button onClick={() => onVer(equipo)} title="Ver ficha" style={botonAccion('var(--info-bg-2)', 'var(--info-texto)')}><Eye size={16} /></button>
-          <button onClick={() => onEditar(equipo)} title="Editar" style={botonAccion('var(--edit-bg)', 'var(--edit-texto)')}><Pencil size={16} /></button>
-          <button onClick={() => onEliminar(equipo)} title="Eliminar" style={botonAccion('var(--peligro-bg)', 'var(--peligro-texto)')}><Trash2 size={16} /></button>
+          <button data-solo-admin onClick={() => onEditar(equipo)} title="Editar" style={botonAccion('var(--edit-bg)', 'var(--edit-texto)')}><Pencil size={16} /></button>
+          <button data-solo-admin onClick={() => onEliminar(equipo)} title="Eliminar" style={botonAccion('var(--peligro-bg)', 'var(--peligro-texto)')}><Trash2 size={16} /></button>
         </div>
       </div>
     </div>
@@ -280,7 +280,7 @@ function Equipos() {
           >
             <Download size={14} /> Exportar Excel
           </button>
-          <button
+          <button data-solo-admin
             onClick={() => setModalImportar(true)}
             style={{
               display: 'flex', alignItems: 'center', gap: '0.4rem',
@@ -291,7 +291,7 @@ function Equipos() {
             <Download size={14} style={{ transform: 'rotate(180deg)' }} /> Importar Excel
           </button>
         </div>
-        <button
+        <button data-solo-admin
           onClick={abrirNuevo}
           style={{
             display: 'flex', alignItems: 'center', gap: '0.5rem',
@@ -418,14 +418,14 @@ function Equipos() {
                       >
                         <Eye size={16} />
                       </button>
-                      <button
+                      <button data-solo-admin
                         onClick={() => abrirEditar(equipo)}
                         title="Editar"
                         style={{ background: 'var(--edit-bg)', border: 'none', borderRadius: '6px', padding: '0.4rem', color: 'var(--edit-texto)', display: 'flex' }}
                       >
                         <Pencil size={16} />
                       </button>
-                      <button
+                      <button data-solo-admin
                         onClick={() => setEquipoAEliminar(equipo)}
                         title="Eliminar"
                         style={{ background: 'var(--peligro-bg)', border: 'none', borderRadius: '6px', padding: '0.4rem', color: 'var(--peligro-texto)', display: 'flex' }}

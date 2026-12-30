@@ -233,7 +233,7 @@ function Asignaciones() {
                 <div style={{ display: 'flex', gap: '0.5rem', paddingTop: '0.75rem', borderTop: '1px solid var(--borde-suave)' }}>
                   {equipo ? (
                     <>
-                      <button
+                      <button data-solo-admin
                         onClick={() => setAsignacionParaReasignar(asignacion)}
                         style={{
                           flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.35rem',
@@ -242,7 +242,7 @@ function Asignaciones() {
                       >
                         <Repeat size={13} /> Reasignar
                       </button>
-                      <button
+                      <button data-solo-admin
                         onClick={() => setAsignacionParaLiberar(asignacion)}
                         style={{
                           flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.35rem',
@@ -253,7 +253,7 @@ function Asignaciones() {
                       </button>
                     </>
                   ) : (
-                    <button
+                    <button data-solo-admin
                       onClick={() => setEmpleadoParaAsignar(emp)}
                       style={{
                         width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem',
@@ -300,14 +300,14 @@ function Asignaciones() {
                       <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
                         {equipo ? (
                           <>
-                            <button
+                            <button data-solo-admin
                               onClick={() => setAsignacionParaReasignar(asignacion)}
                               title="Reasignar"
                               style={{ background: 'var(--info-bg)', border: 'none', borderRadius: '6px', padding: '0.4rem', color: 'var(--info-texto)', display: 'flex' }}
                             >
                               <Repeat size={15} />
                             </button>
-                            <button
+                            <button data-solo-admin
                               onClick={() => setAsignacionParaLiberar(asignacion)}
                               title="Liberar"
                               style={{ background: 'var(--peligro-bg)', border: 'none', borderRadius: '6px', padding: '0.4rem', color: 'var(--peligro-texto)', display: 'flex' }}
@@ -316,7 +316,7 @@ function Asignaciones() {
                             </button>
                           </>
                         ) : (
-                          <button
+                          <button data-solo-admin
                             onClick={() => setEmpleadoParaAsignar(emp)}
                             title="Asignar equipo"
                             style={{ background: 'rgba(248,194,46,0.1)', border: 'none', borderRadius: '6px', padding: '0.4rem', color: 'var(--acento-texto)', display: 'flex' }}

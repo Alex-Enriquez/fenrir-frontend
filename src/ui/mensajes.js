@@ -4,7 +4,7 @@ export function mensajeServidor(err, porDefecto) {
   const estado = err?.response?.status
   const d = err?.response?.data
   if (d && typeof d === 'object') {
-    if (estado === 409 && typeof d.detail === 'string') return d.detail
+    if ((estado === 409 || estado === 403) && typeof d.detail === 'string') return d.detail
     if (typeof d.error === 'string') return d.error
     if (estado === 400) {
       const primero = Object.values(d).flat()[0]

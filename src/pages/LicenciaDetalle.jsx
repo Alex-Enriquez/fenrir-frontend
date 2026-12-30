@@ -136,7 +136,7 @@ function LicenciaCard({ licencia, index, asignados, onEditar, onEliminar }) {
       </div>
 
       <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.85rem', paddingTop: '0.75rem', borderTop: '1px solid var(--borde-suave)' }}>
-        <button
+        <button data-solo-admin
           onClick={() => onEditar(licencia)}
           style={{
             flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.35rem',
@@ -145,7 +145,7 @@ function LicenciaCard({ licencia, index, asignados, onEditar, onEliminar }) {
         >
           <Pencil size={13} /> Editar
         </button>
-        <button
+        <button data-solo-admin
           onClick={() => onEliminar(licencia)}
           style={{
             flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.35rem',
@@ -161,7 +161,7 @@ function LicenciaCard({ licencia, index, asignados, onEditar, onEliminar }) {
 
 function TarjetaNueva({ onClick }) {
   return (
-    <button
+    <button data-solo-admin
       onClick={onClick}
       className="card"
       style={{

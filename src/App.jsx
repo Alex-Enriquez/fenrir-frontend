@@ -22,6 +22,8 @@ import Directorio from './pages/Directorio'
 import Login from './pages/Login'
 import BotonTema from './components/BotonTema'
 import Campana from './components/Campana'
+import ModoConsulta from './components/ModoConsulta'
+import { useEsAdmin } from './context/perfil'
 import { useAplicarTema } from './context/tema'
 import { List, CaretRight } from './ui/icons'
 import { grupoDe } from './ui/navegacion'
@@ -98,13 +100,15 @@ function RutaPublica({ children }) {
 function AppLayout() {
   useAplicarTema()
   const [menuAbierto, setMenuAbierto] = useState(false)
+  const esAdmin = useEsAdmin()
   return (
-    <div className="fx-app">
+    <div className={esAdmin === true ? 'fx-app' : 'fx-app modo-consulta'}>
       <Sidebar abierta={menuAbierto} onCerrar={() => setMenuAbierto(false)} />
       <Onboarding />
       <div className="fx-main-col">
         <Topbar onAbrirMenu={() => setMenuAbierto(true)} />
         <main className="fx-main">
+          {esAdmin === false && <ModoConsulta />}
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/equipos" element={<Equipos />} />
