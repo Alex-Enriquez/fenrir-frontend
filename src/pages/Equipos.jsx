@@ -1,10 +1,11 @@
 import { useState, useEffect, useMemo } from 'react'
 import axios from 'axios'
 import { useSearchParams } from 'react-router-dom'
-import { Plus, Pencil, Trash2, Search, ArrowUpDown, Laptop, Monitor as MonitorIcon, Server, HelpCircle, Download, Printer, Tablet, Display, Smartphone, Phone, LayoutGrid, List } from '../ui/icons'
+import { Plus, Pencil, Trash2, Search, ArrowUpDown, Laptop, Monitor as MonitorIcon, Server, HelpCircle, Download, Printer, Tablet, Display, Smartphone, Phone, LayoutGrid, List, Eye } from '../ui/icons'
 import Modal from '../components/Modal'
 import EquipoForm from '../components/EquipoForm'
 import ConfirmDialog from '../components/ConfirmDialog'
+import FichaEquipo from '../components/FichaEquipo'
 import { descargarArchivo } from '../utils/descargarArchivo'
 import ImportarExcelForm from '../components/ImportarExcelForm'
 import { API_URL } from '../config'
@@ -82,11 +83,11 @@ function iniciales(nombre) {
   return (nombre || '').split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join('')
 }
 
-function TarjetaEquipo({ equipo, onEditar, onEliminar }) {
+function TarjetaEquipo({ equipo, onVer, onEditar, onEliminar }) {
   const botonAccion = (fondo, color) => ({ background: fondo, border: 'none', borderRadius: '6px', padding: '0.4rem', color, display: 'flex' })
   return (
     <div className="card eq-card">
-      <div className="eq-foto">
+      <div className="eq-foto" onClick={() => onVer(equipo)} style={{ cursor: 'pointer' }} title="Ver ficha">
         <FotoEquipo equipo={equipo} tamano={48} alto="100%" />
         <span className="eq-estado"><EstadoBadge estado={equipo.estado} /></span>
       </div>
@@ -101,6 +102,7 @@ function TarjetaEquipo({ equipo, onEditar, onEliminar }) {
           <span className="nombre"><Responsable equipo={equipo} /></span>
         </div>
         <div className="eq-acciones">
+          <button onClick={() => onVer(equipo)} title="Ver ficha" style={botonAccion('var(--info-bg-2)', 'var(--info-texto)')}><Eye size={16} /></button>
           <button onClick={() => onEditar(equipo)} title="Editar" style={botonAccion('var(--edit-bg)', 'var(--edit-texto)')}><Pencil size={16} /></button>
           <button onClick={() => onEliminar(equipo)} title="Eliminar" style={botonAccion('var(--peligro-bg)', 'var(--peligro-texto)')}><Trash2 size={16} /></button>
         </div>
@@ -134,6 +136,7 @@ function Equipos() {
   const [equipoEditando, setEquipoEditando] = useState(null)
   const [equipoAEliminar, setEquipoAEliminar] = useState(null)
   const [modalImportar, setModalImportar] = useState(false)
+  const [fichaEquipo, setFichaEquipo] = useState(null)
 
   const cargarDatos = () => {
     setCargando(true)
@@ -353,7 +356,7 @@ function Equipos() {
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '1rem' }}>
             {equiposFiltrados.map(equipo => (
-              <TarjetaEquipo key={equipo.id} equipo={equipo} onEditar={abrirEditar} onEliminar={setEquipoAEliminar} />
+              <TarjetaEquipo key={equipo.id} equipo={equipo} onVer={setFichaEquipo} onEditar={abrirEditar} onEliminar={setEquipoAEliminar} />
             ))}
           </div>
         )
@@ -409,6 +412,13 @@ function Equipos() {
                   <td>
                     <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
                       <button
+                        onClick={() => setFichaEquipo(equipo)}
+                        title="Ver ficha"
+                        style={{ background: 'var(--info-bg-2)', border: 'none', borderRadius: '6px', padding: '0.4rem', color: 'var(--info-texto)', display: 'flex' }}
+                      >
+                        <Eye size={16} />
+                      </button>
+                      <button
                         onClick={() => abrirEditar(equipo)}
                         title="Editar"
                         style={{ background: 'var(--edit-bg)', border: 'none', borderRadius: '6px', padding: '0.4rem', color: 'var(--edit-texto)', display: 'flex' }}
@@ -444,6 +454,16 @@ function Equipos() {
           onCancel={cerrarModal}
           onCategoriaCreada={cargarDatos}
         />
+      </Modal>
+
+      <Modal isOpen={!!fichaEquipo} onClose={() => setFichaEquipo(null)} title="Ficha del equipo">
+        {fichaEquipo && (
+          <FichaEquipo
+            equipo={equipos.find(x => x.id === fichaEquipo.id) || fichaEquipo}
+            onEditar={(eq) => { setFichaEquipo(null); abrirEditar(eq) }}
+            onCerrar={() => setFichaEquipo(null)}
+          />
+        )}
       </Modal>
 
       <Modal isOpen={modalImportar} onClose={() => setModalImportar(false)} title="Importar equipos desde Excel">
