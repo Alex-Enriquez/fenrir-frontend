@@ -3,6 +3,7 @@ import {
   ArrowLeft as PhArrowLeft,
   ArrowUUpLeft as PhArrowUUpLeft,
   ArrowsDownUp as PhArrowsDownUp,
+  Bell as PhBell,
   Buildings as PhBuildings,
   Calculator as PhCalculator,
   Certificate as PhCertificate,
@@ -103,6 +104,7 @@ export const AlertTriangle = hacer(PhWarning, 'AlertTriangle')
 export const ArrowLeft = hacer(PhArrowLeft, 'ArrowLeft')
 export const ArrowUpDown = hacer(PhArrowsDownUp, 'ArrowUpDown')
 export const BadgeCheck = hacer(PhSealCheck, 'BadgeCheck')
+export const Bell = hacer(PhBell, 'Bell')
 export const Building2 = hacer(PhBuildings, 'Building2')
 export const Calculator = hacer(PhCalculator, 'Calculator')
 export const Check = hacer(PhCheck, 'Check')

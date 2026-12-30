@@ -736,3 +736,41 @@ a.salud-item:hover { background: rgba(var(--velo-rgb), 0.06); }
 .eq-card .eq-avatar { width: 26px; height: 26px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; font-size: 0.68rem; font-weight: 700; background: rgba(221, 165, 28, 0.18); color: var(--fx-gold-ink); }
 .eq-card .eq-avatar.vacio { background: transparent; border: 1px dashed var(--fx-faint); color: var(--fx-faint); }
 .eq-card .eq-acciones { display: flex; gap: 0.4rem; flex: none; }
+
+/* ===== Fase 2: campana ===== */
+.fx-app .fx-top-acciones { margin-left: auto; display: flex; align-items: center; gap: 0.6rem; }
+.fx-app .campana { position: relative; }
+.fx-app .campana-btn {
+  position: relative; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px;
+  border: 1px solid var(--top-btn-borde); background-color: var(--top-btn-bg); color: var(--top-btn-color); cursor: pointer;
+}
+.fx-app .campana-btn:hover { filter: brightness(1.15); }
+.fx-app .campana-n {
+  position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; box-sizing: border-box;
+  background: var(--fx-gold); color: #14110A; font-size: 0.68rem; font-weight: 800; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 0 2px var(--fx-s1);
+}
+.fx-app .campana-panel {
+  position: absolute; right: 0; top: calc(100% + 10px); width: min(380px, calc(100vw - 2rem)); max-height: 70vh; overflow-y: auto; z-index: 60;
+  background: var(--fx-s1); border: 1px solid var(--fx-line-2); border-radius: 14px; box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.6); padding: 0.4rem 0 0.5rem;
+}
+.campana-tit { padding: 0.6rem 1rem 0.35rem; font-size: 0.78rem; font-weight: 700; color: var(--fx-mute); letter-spacing: 0.02em; }
+.campana-tit2 { margin-top: 0.4rem; border-top: 1px solid var(--fx-line); padding-top: 0.8rem; }
+.campana-vacio { padding: 0.8rem 1rem 1rem; color: var(--texto-4); font-size: 0.88rem; }
+.campana-item { padding: 0.7rem 1rem; border-top: 1px solid var(--fx-line); display: flex; flex-direction: column; gap: 0.55rem; }
+.campana-quien { display: flex; flex-direction: column; min-width: 0; }
+.campana-quien b { color: var(--texto-fuerte); font-size: 0.92rem; }
+.campana-quien span { color: var(--texto-4); font-size: 0.78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.campana-acciones { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.campana-acciones button { display: inline-flex; align-items: center; gap: 0.3rem; border-radius: 8px; padding: 0.35rem 0.75rem; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+.campana-acciones button:disabled { opacity: 0.55; cursor: wait; }
+.campana-si { background: var(--fx-gold); color: #14110A; border: none; }
+.campana-sec { background: transparent; color: var(--texto-2); border: 1px solid var(--fx-line-2); }
+.campana-no { background: var(--fx-bad); color: #2A0710; border: none; }
+.campana-aviso { font-size: 0.78rem; color: var(--fx-bad); flex-basis: 100%; }
+.campana-rec { display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 1rem; font-size: 0.8rem; color: var(--texto-4); }
+.campana-rec-txt { min-width: 0; }
+.campana-rec-txt b { color: var(--texto-2); font-weight: 600; }
+.campana-pill { flex: none; font-size: 0.7rem; font-weight: 700; padding: 0.12rem 0.5rem; border-radius: 999px; }
+.campana-pill.aprobada { background: var(--exito-bg); color: var(--exito-texto); }
+.campana-pill.rechazada { background: var(--peligro-bg-2); color: var(--peligro-texto); }

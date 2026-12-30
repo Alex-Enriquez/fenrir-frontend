@@ -21,6 +21,7 @@ import Catalogos from './pages/Catalogos'
 import Directorio from './pages/Directorio'
 import Login from './pages/Login'
 import BotonTema from './components/BotonTema'
+import Campana from './components/Campana'
 import { useAplicarTema } from './context/tema'
 import { List, CaretRight } from './ui/icons'
 import { grupoDe } from './ui/navegacion'
@@ -71,7 +72,10 @@ function Topbar({ onAbrirMenu }) {
         )}
         <b>{titulo}</b>
       </div>
-      <BotonTema />
+      <div className="fx-top-acciones">
+        <Campana />
+        <BotonTema />
+      </div>
     </header>
   )
 }
