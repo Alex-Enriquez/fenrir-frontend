@@ -78,29 +78,32 @@ function FotoEquipo({ equipo, tamano, ancho = '100%', alto }) {
   )
 }
 
+function iniciales(nombre) {
+  return (nombre || '').split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join('')
+}
+
 function TarjetaEquipo({ equipo, onEditar, onEliminar }) {
   const botonAccion = (fondo, color) => ({ background: fondo, border: 'none', borderRadius: '6px', padding: '0.4rem', color, display: 'flex' })
   return (
-    <div className="card" style={{ padding: '0.75rem', display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-      <div style={{ aspectRatio: '4 / 3', display: 'flex' }}>
-        <FotoEquipo equipo={equipo} tamano={44} alto="100%" />
+    <div className="card eq-card">
+      <div className="eq-foto">
+        <FotoEquipo equipo={equipo} tamano={48} alto="100%" />
+        <span className="eq-estado"><EstadoBadge estado={equipo.estado} /></span>
       </div>
-      <div style={{ minWidth: 0 }}>
-        <div style={{ fontWeight: 700, color: 'var(--texto-fuerte)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={`${equipo.marca} ${equipo.modelo}`}>
-          {equipo.marca} {equipo.modelo}
+      <div className="eq-cuerpo">
+        <div className="eq-nombre" title={`${equipo.marca} ${equipo.modelo}`}>{equipo.marca} {equipo.modelo}</div>
+        {equipo.numero_inventario && <span className="eq-inv fx-mono">{equipo.numero_inventario}</span>}
+        <div className="eq-cat"><IconoCategoria nombre={equipo.categoria_nombre} /> {equipo.categoria_nombre}</div>
+      </div>
+      <div className="eq-pie">
+        <div className="eq-quien">
+          <span className={`eq-avatar${equipo.responsable ? '' : ' vacio'}`}>{equipo.responsable ? iniciales(equipo.responsable) : '–'}</span>
+          <span className="nombre"><Responsable equipo={equipo} /></span>
         </div>
-        <div className="fx-mono" style={{ fontSize: '0.78rem', color: 'var(--acento-texto)' }}>{equipo.numero_inventario || 'Sin inventario'}</div>
-        <div style={{ fontSize: '0.82rem', color: 'var(--texto-tenue)', marginTop: '0.2rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-          <IconoCategoria nombre={equipo.categoria_nombre} /> {equipo.categoria_nombre}
+        <div className="eq-acciones">
+          <button onClick={() => onEditar(equipo)} title="Editar" style={botonAccion('var(--edit-bg)', 'var(--edit-texto)')}><Pencil size={16} /></button>
+          <button onClick={() => onEliminar(equipo)} title="Eliminar" style={botonAccion('var(--peligro-bg)', 'var(--peligro-texto)')}><Trash2 size={16} /></button>
         </div>
-      </div>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
-        <EstadoBadge estado={equipo.estado} />
-        <span style={{ fontSize: '0.82rem' }}><Responsable equipo={equipo} /></span>
-      </div>
-      <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
-        <button onClick={() => onEditar(equipo)} title="Editar" style={botonAccion('var(--edit-bg)', 'var(--edit-texto)')}><Pencil size={16} /></button>
-        <button onClick={() => onEliminar(equipo)} title="Eliminar" style={botonAccion('var(--peligro-bg)', 'var(--peligro-texto)')}><Trash2 size={16} /></button>
       </div>
     </div>
   )
@@ -348,7 +351,7 @@ function Equipos() {
         equiposFiltrados.length === 0 ? (
           <div className="card" style={{ textAlign: 'center', color: 'var(--texto-4)', padding: '2rem' }}>No se encontraron equipos con esos criterios.</div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '1rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '1rem' }}>
             {equiposFiltrados.map(equipo => (
               <TarjetaEquipo key={equipo.id} equipo={equipo} onEditar={abrirEditar} onEliminar={setEquipoAEliminar} />
             ))}
